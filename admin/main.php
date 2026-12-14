@@ -1,5 +1,6 @@
 <?php
 use Xmf\Request;
+use XoopsModules\Tadtools\BootstrapTable;
 use XoopsModules\Tadtools\FormValidator;
 use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
@@ -157,13 +158,6 @@ function list_tad_idioms()
     global $xoopsDB, $xoopsTpl;
 
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_idioms') . '` ORDER BY `sn` ASC';
-
-    //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
-    $PageBar = Utility::getPageBar($sql, 20, 10);
-    $bar = $PageBar['bar'];
-    $sql = $PageBar['sql'];
-    $total = $PageBar['total'];
-
     $result = $xoopsDB->query($sql) or Utility::web_error($sql, __FILE__, __LINE__);
 
     $all_content = [];
@@ -178,8 +172,12 @@ function list_tad_idioms()
         ++$i;
     }
 
+    BootstrapTable::render(false, false, true);
+
+    $item_count = count($all_content);
     $xoopsTpl->assign('all_content', $all_content);
-    $xoopsTpl->assign('bar', $bar);
+    $xoopsTpl->assign('item_count', $item_count);
+    $xoopsTpl->assign('item_count_label', sprintf(_MD_TADIDIOMS_TOTAL_COUNT, $item_count));
 
     $SweetAlert2 = new SweetAlert2();
     $SweetAlert2->setVar('method', 'post');

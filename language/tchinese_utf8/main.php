@@ -16,3 +16,6 @@ define('_MD_TADIDIOMS_5', '˙');
 define('_MD_TADIDIOMS_FONT', '標楷體');
 define('_MD_TADIDIOMS_SEARCH', '搜尋');
 define('_MD_TADIDIOMS_INDEX', '所有成語');
+define('_MD_TADIDIOMS_CLEAR', '清除');
+define('_MD_TADIDIOMS_TOTAL_COUNT', '共 %s 筆');
+define('_MD_TADIDIOMS_EMPTY', '查無符合條件的成語資料。');

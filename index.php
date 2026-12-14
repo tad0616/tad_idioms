@@ -19,7 +19,8 @@ switch ($op) {
 
 /*-----------秀出結果區--------------*/
 $xoopsTpl->assign('toolbar', Utility::toolbar_bootstrap($interface_menu, false, $interface_icon));
-$xoTheme->addStylesheet('modules/tad_idioms/css/module.css');
+$css_ver = @filemtime(__DIR__ . '/css/module.css') ?: time();
+$xoTheme->addStylesheet("modules/tad_idioms/css/module.css?v={$css_ver}");
 require_once XOOPS_ROOT_PATH . '/footer.php';
 
 /*-----------function區--------------*/
@@ -35,7 +36,7 @@ function list_tad_idioms($show_sn = '')
     if ('' !== $keyword) {
         $escaped_keyword = $xoopsDB->escape(addcslashes($keyword, '%_\\'));
         $andkeyword = " WHERE `title` LIKE '%{$escaped_keyword}%' OR `mean` LIKE '%{$escaped_keyword}%'";
-        $url_other = 'keyword=' . rawurlencode($keyword);
+        $url_other = '&keyword=' . rawurlencode($keyword);
     }
 
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_idioms') . "`{$andkeyword} ORDER BY `sn` ASC";
@@ -92,6 +93,8 @@ function list_tad_idioms($show_sn = '')
     }
 
     $xoopsTpl->assign('keyword', $keyword);
+    $xoopsTpl->assign('total', (int) $total);
+    $xoopsTpl->assign('total_label', sprintf(_MD_TADIDIOMS_TOTAL_COUNT, (int) $total));
     $xoopsTpl->assign('bar', $bar);
     $xoopsTpl->assign('all_content', $all_content);
 }

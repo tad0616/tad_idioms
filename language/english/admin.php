@@ -9,3 +9,6 @@ define('_MA_TADIDIOMS_SHOW_TIMES', 'Impressions');
 define('_MA_TADIDIOMS_SEARCH_TIMES', 'Number of queries');
 define('_MA_TADIDIOMS_CATE', 'Group');
 define('_MA_TADIDIOMS_FORM', 'Idiom Management');
+define('_MA_TADIDIOMS_LIST_DESC', 'View, search, add, edit, and delete built-in and custom idioms.');
+define('_MA_TADIDIOMS_BACK_LIST', 'Back to List');
+define('_MA_TADIDIOMS_JUIN_HINT', 'Separate each character phonetic with a space.');
