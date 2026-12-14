@@ -1,6 +1,8 @@
 <?php
 namespace XoopsModules\Tad_idioms;
 
+defined('XOOPS_ROOT_PATH') || exit('Restricted access');
+
 /*
 Update Class Definition
 

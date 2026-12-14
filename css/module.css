@@ -214,3 +214,18 @@ label {
   background-color: coral;
   border-color: coral;
 }
+
+/* WCAG 2.1 AAA 高對比按鈕（白字配 #a71d2a 對比度 > 7:1） */
+.btn.btn-danger {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: #a71d2a;
+  --bs-btn-border-color: #861722;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: #861722;
+  --bs-btn-hover-border-color: #6b121b;
+  --bs-btn-active-bg: #6b121b;
+  --bs-btn-active-border-color: #540e15;
+  color: #fff;
+  background-color: #a71d2a;
+  border-color: #861722;
+}

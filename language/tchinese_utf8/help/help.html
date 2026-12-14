@@ -1,23 +1,31 @@
 <div id="help-template" class="outer">
     <h1 class="head">協助：
-        <a class="ui-corner-all tooltip" href="<{$xoops_url}>/modules/mymodule/admin/index.php"
-           title="回到模組管理首頁"> 模組名稱
-           <img src="<{xoAdminIcons 'home.png'}>" alt="回到模組管理首頁">
-        </a></h1>
-    <!-- -----Help Content ---------- -->
+        <a class="ui-corner-all tooltip" href="<{$xoops_url}>/modules/tad_idioms/admin/index.php" title="回到學學成語管理首頁">
+            學學成語
+            <img src="<{xoAdminIcons 'home.png'}>" alt="回到學學成語管理首頁">
+        </a>
+    </h1>
 
-    <h4 class="odd">說明</h4>
-
+    <h2 class="odd">模組說明</h2>
     <p class="even">
-        此模組為...
-</p>
- 		   <h4 class="odd">安裝/反安裝</h4>
+        「學學成語（tad_idioms）」是一款 XOOPS 成語學習模組，內建 200 筆常用成語、注音與解釋，提供前台成語分頁瀏覽與關鍵字搜尋、後台成語新增／編輯／刪除管理，以及「成語隨時背」區塊，協助使用者在網站中輕鬆學習成語。
+    </p>
 
-無特殊需求，循標準安裝程序來安裝模組即可 – 解壓模組，並將模組上傳至 modules 目錄，從後台的「模組」管理界面中的「安裝模組」來進行安裝即可。若您需要更詳細的安裝說明，請觀看 <a href="http://goo.gl/adT2i">XOOPS 操作手冊（英文版）</a>.<br><br></p>
-<h4 class="odd">操作指南</h4>
-    <p class="even">
-        內容撰寫中...
+    <h2 class="odd">系統需求與安裝</h2>
+    <div class="even">
+        <ul>
+            <li>系統需求：XOOPS 2.5.11 以上（相容 XOOPS 2.7.x）、PHP 8.3 以上，並需先安裝 <strong>Tadtools</strong> 共用工具模組。</li>
+            <li>安裝方式：將 <code>tad_idioms</code> 資料夾上傳至網站的 <code>modules/</code> 目錄後，進入後台「模組管理」安裝「學學成語」即可。</li>
+            <li>升級方式：覆蓋新版模組檔案後，至後台「模組管理」執行「更新模組」。</li>
+        </ul>
+    </div>
 
-    <!-- -----Help Content ---------- -->
-
+    <h2 class="odd">操作指南</h2>
+    <div class="even">
+        <ul>
+            <li><strong>前台瀏覽與搜尋</strong>：訪客可分頁瀏覽所有成語、直式注音排版與釋義，並可於上方搜尋框輸入成語或解釋關鍵字進行查詢。</li>
+            <li><strong>後台成語管理</strong>：進入後台「成語管理」可檢視成語清單、新增成語、修改既有成語（注音請以半形空白分隔每個字的注音，以便正確對應排版），或刪除不再需要的成語。</li>
+            <li><strong>「成語隨時背」區塊</strong>：於 XOOPS 區塊管理啟用「成語隨時背」區塊，可自訂顯示數量、是否顯示注音、是否顯示解釋，以及呈現順序（一天一則或隨機顯示）。</li>
+        </ul>
+    </div>
 </div>

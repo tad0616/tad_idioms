@@ -1,7 +1,7 @@
 <?php
 use Xmf\Request;
 use XoopsModules\Tadtools\FormValidator;
-use XoopsModules\Tadtools\SweetAlert;
+use XoopsModules\Tadtools\SweetAlert2;
 use XoopsModules\Tadtools\Utility;
 /*-----------引入檔案區--------------*/
 $xoopsOption['template_main'] = 'tad_idioms_admin.tpl';
@@ -15,14 +15,20 @@ switch ($op) {
 
     //新增資料
     case 'insert_tad_idioms':
+        if ('POST' !== Request::getMethod() || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('main.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _NOPERM);
+        }
         $sn = insert_tad_idioms();
-        header("location: {$_SERVER['PHP_SELF']}?sn=$sn");
+        header("location: main.php?sn={$sn}");
         exit;
 
     //更新資料
     case 'update_tad_idioms':
+        if ('POST' !== Request::getMethod() || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('main.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _NOPERM);
+        }
         update_tad_idioms($sn);
-        header("location: {$_SERVER['PHP_SELF']}");
+        header('location: main.php');
         exit;
 
     //輸入表格
@@ -32,8 +38,11 @@ switch ($op) {
 
     //刪除資料
     case 'delete_tad_idioms':
+        if ('POST' !== Request::getMethod() || !$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('main.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()) ?: _NOPERM);
+        }
         delete_tad_idioms($sn);
-        header("location: {$_SERVER['PHP_SELF']}");
+        header('location: main.php');
         exit;
 
     //預設動作
@@ -81,6 +90,7 @@ function tad_idioms_form($sn = '')
     $xoopsTpl->assign('juin', $juin);
     $xoopsTpl->assign('title', $title);
     $xoopsTpl->assign('sn', $sn);
+    $xoopsTpl->assign('token_form', $GLOBALS['xoopsSecurity']->getTokenHTML());
 }
 
 //新增tad_idioms計數器
@@ -99,10 +109,15 @@ function insert_tad_idioms()
 {
     global $xoopsDB;
 
+    $title = trim(Request::getString('title', '', 'POST'));
+    $juin = trim(Request::getString('juin', '', 'POST'));
+    $mean = trim(Request::getString('mean', '', 'POST'));
+    $cate = trim(Request::getString('cate', '', 'POST'));
+
     $sql = 'INSERT INTO `' . $xoopsDB->prefix('tad_idioms') . '`
     (`title`, `juin`, `mean`, `show_times`, `search_times`, `cate`)
     VALUES (?, ?, ?, 0, 0, ?)';
-    Utility::query($sql, 'ssss', [$_POST['title'], $_POST['juin'], $_POST['mean'], $_POST['cate']]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'ssss', [$title, $juin, $mean, $cate]);
 
     //取得最後新增資料的流水編號
     $sn = $xoopsDB->getInsertId();
@@ -115,13 +130,23 @@ function update_tad_idioms($sn = '')
 {
     global $xoopsDB;
 
+    $sn = (int) $sn;
+    if ($sn <= 0) {
+        return 0;
+    }
+
+    $title = trim(Request::getString('title', '', 'POST'));
+    $juin = trim(Request::getString('juin', '', 'POST'));
+    $mean = trim(Request::getString('mean', '', 'POST'));
+    $cate = trim(Request::getString('cate', '', 'POST'));
+
     $sql = 'UPDATE `' . $xoopsDB->prefix('tad_idioms') . '` SET
     `title` = ?,
     `juin` = ?,
     `mean` = ?,
     `cate` = ?
     WHERE `sn` = ?';
-    Utility::query($sql, 'ssssi', [$_POST['title'], $_POST['juin'], $_POST['mean'], $_POST['cate'], $sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'ssssi', [$title, $juin, $mean, $cate, $sn]);
 
     return $sn;
 }
@@ -131,7 +156,7 @@ function list_tad_idioms()
 {
     global $xoopsDB, $xoopsTpl;
 
-    $sql = 'SELECT * FROM ' . $xoopsDB->prefix('tad_idioms') . '';
+    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_idioms') . '` ORDER BY `sn` ASC';
 
     //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
     $PageBar = Utility::getPageBar($sql, 20, 10);
@@ -144,47 +169,52 @@ function list_tad_idioms()
     $all_content = [];
     $i = 0;
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
-        //以下會產生這些變數： $sn , $title , $juin , $mean , $show_times , $search_times , $cate
-        foreach ($all as $k => $v) {
-            $$k = $v;
-        }
-
-        $all_content[$i]['sn'] = $sn;
-        $all_content[$i]['title'] = $title;
-        $all_content[$i]['juin'] = $juin;
-        $all_content[$i]['show_times'] = $show_times;
-        $all_content[$i]['search_times'] = $search_times;
-        $all_content[$i]['cate'] = $cate;
+        $all_content[$i]['sn'] = (int) ($all['sn'] ?? 0);
+        $all_content[$i]['title'] = (string) ($all['title'] ?? '');
+        $all_content[$i]['juin'] = (string) ($all['juin'] ?? '');
+        $all_content[$i]['show_times'] = (int) ($all['show_times'] ?? 0);
+        $all_content[$i]['search_times'] = (int) ($all['search_times'] ?? 0);
+        $all_content[$i]['cate'] = (string) ($all['cate'] ?? '');
         ++$i;
     }
 
     $xoopsTpl->assign('all_content', $all_content);
     $xoopsTpl->assign('bar', $bar);
 
-    $SweetAlert = new SweetAlert();
-    $SweetAlert->render("delete_tad_idioms_func", "main.php?op=delete_tad_idioms&sn=", 'sn');
+    $SweetAlert2 = new SweetAlert2();
+    $SweetAlert2->setVar('method', 'post');
+    $SweetAlert2->render('delete_tad_idioms_func', 'main.php', [
+        'op' => 'delete_tad_idioms',
+        'XOOPS_TOKEN_REQUEST' => $GLOBALS['xoopsSecurity']->createToken(),
+        'sn',
+    ]);
 }
 
 //以流水號取得某筆tad_idioms資料
 function get_tad_idioms($sn = '')
 {
     global $xoopsDB;
-    if (empty($sn)) {
-        return;
+    $sn = (int) $sn;
+    if ($sn <= 0) {
+        return [];
     }
     $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_idioms') . '` WHERE `sn`=?';
-    $result = Utility::query($sql, 'i', [$sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    $result = Utility::query($sql, 'i', [$sn]);
 
     $data = $xoopsDB->fetchArray($result);
 
-    return $data;
+    return is_array($data) ? $data : [];
 }
 
 //刪除tad_idioms某筆資料資料
 function delete_tad_idioms($sn = '')
 {
     global $xoopsDB;
+    $sn = (int) $sn;
+    if ($sn <= 0) {
+        return;
+    }
     $sql = 'DELETE FROM `' . $xoopsDB->prefix('tad_idioms') . '` WHERE `sn` =?';
-    Utility::query($sql, 'i', [$sn]) or Utility::web_error($sql, __FILE__, __LINE__);
+    Utility::query($sql, 'i', [$sn]);
 
 }

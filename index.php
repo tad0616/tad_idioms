@@ -29,16 +29,19 @@ function list_tad_idioms($show_sn = '')
 {
     global $xoopsDB, $xoopsTpl;
 
+    $keyword = trim(Request::getString('keyword'));
     $andkeyword = '';
-    if (isset($_POST['keyword'])) {
-        $keyword = $xoopsDB->escape($_POST['keyword']);
-        $andkeyword = " where `title` like '%{$keyword}%' or `mean` like '%{$keyword}%'";
+    $url_other = '';
+    if ('' !== $keyword) {
+        $escaped_keyword = $xoopsDB->escape(addcslashes($keyword, '%_\\'));
+        $andkeyword = " WHERE `title` LIKE '%{$escaped_keyword}%' OR `mean` LIKE '%{$escaped_keyword}%'";
+        $url_other = 'keyword=' . rawurlencode($keyword);
     }
 
-    $sql = 'select * from ' . $xoopsDB->prefix('tad_idioms') . " $andkeyword";
+    $sql = 'SELECT * FROM `' . $xoopsDB->prefix('tad_idioms') . "`{$andkeyword} ORDER BY `sn` ASC";
 
     //Utility::getPageBar($原sql語法, 每頁顯示幾筆資料, 最多顯示幾個頁數選項);
-    $PageBar = Utility::getPageBar($sql, 20, 10);
+    $PageBar = Utility::getPageBar($sql, 20, 10, '', $url_other);
     $bar = $PageBar['bar'];
     $sql = $PageBar['sql'];
     $total = $PageBar['total'];
@@ -47,31 +50,33 @@ function list_tad_idioms($show_sn = '')
 
     $all_content = [];
     $i = 0;
+    $sound = [_MD_TADIDIOMS_2, _MD_TADIDIOMS_3, _MD_TADIDIOMS_4, _MD_TADIDIOMS_5];
+    $font = htmlspecialchars(_MD_TADIDIOMS_FONT, ENT_QUOTES, 'UTF-8');
 
     while (false !== ($all = $xoopsDB->fetchArray($result))) {
-        //以下會產生這些變數： $sn , $title , $juin , $mean , $show_times , $search_times , $cate
-        foreach ($all as $k => $v) {
-            $$k = $v;
-        }
+        $sn = (int) ($all['sn'] ?? 0);
+        $title = (string) ($all['title'] ?? '');
+        $juin_str = (string) ($all['juin'] ?? '');
+        $mean = (string) ($all['mean'] ?? '');
 
-        $ji = explode(' ', $juin);
+        $ji = explode(' ', $juin_str);
         $main = '';
-        $sound = [_MD_TADIDIOMS_2, _MD_TADIDIOMS_3, _MD_TADIDIOMS_4, _MD_TADIDIOMS_5];
-        foreach ($ji as $n => $juin) {
-            $sud = substr($juin, -2);
-            if (in_array($sud, $sound)) {
-                $juin = substr($juin, 0, -2);
-                $lh = strlen($juin) > 6 ? 80 : 120;
+        foreach ($ji as $n => $juin_item) {
+            $sud = mb_substr($juin_item, -1, 1, 'UTF-8');
+            if (in_array($sud, $sound, true)) {
+                $juin_body = mb_substr($juin_item, 0, -1, 'UTF-8');
+                $sud_html = htmlspecialchars($sud, ENT_QUOTES, 'UTF-8');
             } else {
-                $sud = '&nbsp;&nbsp;';
-                $lh = strlen($juin) > 6 ? 80 : 120;
+                $juin_body = $juin_item;
+                $sud_html = '&nbsp;&nbsp;';
             }
-            $m = $n * 3;
-            $txt = substr($title, $m, 3);
+            $lh = mb_strlen($juin_body, 'UTF-8') > 2 ? 80 : 120;
+            $txt = htmlspecialchars(mb_substr($title, $n, 1, 'UTF-8'), ENT_QUOTES, 'UTF-8');
+            $juin_html = htmlspecialchars($juin_body, ENT_QUOTES, 'UTF-8');
             $main .= "
-                <td style='font-size: 2rem;font-family:" . _MD_TADIDIOMS_FONT . ";'>$txt</td>
-                <td style='font-size: 0.6875rem;font-family:" . _MD_TADIDIOMS_FONT . ";width:12px;line-height:{$lh}%;'>$juin</td>
-                <td style='font-size: 0.6875rem;font-family:" . _MD_TADIDIOMS_FONT . ";width:12px'>$sud</td>
+                <td style='font-size: 2rem;font-family:{$font};'>{$txt}</td>
+                <td style='font-size: 0.6875rem;font-family:{$font};width:12px;line-height:{$lh}%;'>{$juin_html}</td>
+                <td style='font-size: 0.6875rem;font-family:{$font};width:12px'>{$sud_html}</td>
                 ";
         }
 
@@ -86,6 +91,7 @@ function list_tad_idioms($show_sn = '')
         ++$i;
     }
 
+    $xoopsTpl->assign('keyword', $keyword);
     $xoopsTpl->assign('bar', $bar);
     $xoopsTpl->assign('all_content', $all_content);
 }
